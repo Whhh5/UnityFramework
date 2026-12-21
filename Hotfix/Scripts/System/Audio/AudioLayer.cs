@@ -47,8 +47,6 @@ public class AudioLayer : IClassPoolDestroy
     public void UpdateWeight()
     {
         var weight = 1f; // 1f / _PlayableInfos.Count;
-        Debug.LogWarning($"test_PlayableInfos {_PlayableInfos.Count}");
-        return;
         foreach (var portId in _PlayableInfos)
         {
             var playable = _MixerRoot.GetInput(portId);
