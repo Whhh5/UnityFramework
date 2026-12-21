@@ -122,9 +122,12 @@ public partial class GameSchedule : Singleton<GameSchedule>
         }
 
         var ass = hande.GetObject<TextAsset>();
-
         var arrType = Array.CreateInstance(type, 0).GetType();
 
+        if (ass == null)
+        {
+            throw new Exception($"error: {loadType} ass:{ass} type:{type}");
+        }
         //var cfg2 = JsonConvert.DeserializeObject(ass.text, typeof(List<ExportExcelInfo>));
         //Debug.Log($"gameschedule 2, cfg2 = {cfg2}");
         var cfg = JsonConvert.DeserializeObject(ass.text, arrType);

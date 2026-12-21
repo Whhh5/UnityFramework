@@ -7,6 +7,8 @@ public enum EnGoodsId
     Diamond = 10000002,
     Energy = 20000001,
     Exp = 30000001,
+
+    Harmmer = 40000001,
 }
 
 

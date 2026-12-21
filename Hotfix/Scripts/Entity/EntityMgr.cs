@@ -184,6 +184,10 @@ public class EntityMgr : Singleton<EntityMgr>
         ref readonly var scale = ref entityData.GetLocalScale();
         return ref scale;
     }
+    public void SetEntityScale(in int entityId, in float scale)
+    {
+        SetEntityScale(entityId, Vector3.one * scale);
+    }
     public void SetEntityScale(in int entityId, in Vector3 scale)
     {
         var entityData = GetEntityData(in entityId);

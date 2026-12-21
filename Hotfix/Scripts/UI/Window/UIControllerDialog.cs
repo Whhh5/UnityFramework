@@ -102,12 +102,12 @@ public class UIControllerDialog : UIWindow
 
     private void OnClick_ConfirmationBtn()
     {
-        _ConfirmationCallback?.Invoke();
         UIMgr.Instance.HideWindow(_WindowId);
+        _ConfirmationCallback?.Invoke();
     }
     private void OnClick_CancelBtn()
     {
-        _CancelCallback?.Invoke();
         UIMgr.Instance.HideWindow(_WindowId);
+        _CancelCallback?.Invoke();
     }
 }

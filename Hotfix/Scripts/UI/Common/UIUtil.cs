@@ -24,48 +24,11 @@ public static partial class UIUtil
         var id = func.Invoke(parent);
         return id;
     }
-    //public static Vector2 WorldToUIPos(Vector3 worldPos)
-    //{
-    //    var canvasRect = UIMgr.Instance.GetCanvasRect();
-    //    var uiCamera = CameraMgr.Instance.GetUICamera();
-    //    var mainCamera = CameraMgr.Instance.GetMainCamera();
-    //    var screenPoint = WorldToView(in worldPos);
-    //    if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screenPoint, uiCamera, out var uiPos))
-    //        return Vector2.zero;
-    //    return uiPos;
-    //}
-    //public static Vector2 ViewToUIPos(in Vector2 screenPoint)
-    //{
-    //    var canvasRect = UIMgr.Instance.GetCanvasRect();
-    //    var uiCamera = CameraMgr.Instance.GetUICamera();
-    //    if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screenPoint, uiCamera, out var uiPos))
-    //        return Vector2.zero;
-    //    return uiPos;
-    //}
-    //public static Vector2 WorldToView(in Vector3 worldPos)
-    //{
-    //    var uiCamera = CameraMgr.Instance.GetUICamera();
-    //    var mainCamera = CameraMgr.Instance.GetMainCamera();
-    //    var screenPoint = RectTransformUtility.WorldToScreenPoint(uiCamera, worldPos);
-    //    return screenPoint;
-    //}
     public static Vector2 ViewToWorld(in Vector3 worldPos)
     {
         var mainCamera = CameraMgr.Instance.GetMainCamera();
         var screenPoint = mainCamera.ScreenToWorldPoint(worldPos);
         return screenPoint;
-    }
-    public static Vector2 UIViewToWorld(in Vector3 worldPos)
-    {
-        var mainCamera = CameraMgr.Instance.GetUICamera();
-        var screenPoint = mainCamera.ScreenToWorldPoint(worldPos);
-        return screenPoint;
-    }
-    public static Vector3 UIPosToWorldPos(in Vector2 uiPos)
-    {
-        var canvasScale = UIMgr.Instance.GetCanvasScale();
-        var worldPos = uiPos / 100 * canvasScale;
-        return worldPos;
     }
 
     public static void ShowHitTips(int langId)
@@ -86,5 +49,10 @@ public static partial class UIUtil
         ud.Setting(content, confirmation, cancel, sourceId);
         UIMgr.Instance.ShowWindow<UIControllerDialogData>(ud);
         ClassPoolMgr.Instance.Push(ud);
+    }
+    public static void ShowControllerDialog(int languageId, EnSourceId sourceId, Action confirmation, Action cancel)
+    {
+        var title = LanguageUtility.GetLanguage(languageId);
+        UIUtil.ShowControllerDialog(title, sourceId, confirmation, confirmation);
     }
 }

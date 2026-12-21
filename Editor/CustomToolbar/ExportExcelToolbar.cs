@@ -11,12 +11,17 @@ public class ExportExcelToolbar : ICustomUnityToolbar
 {
     public void OnClick()
     {
-                string[] arrParams = new string[]
-                    {
-                        Path.Combine(ABBUtil.GetUnityMiscPath(), "Excel"),
-                        Path.Combine(ABBUtil.GetDataPath(), "GameRes/HotfixRes", "GameCfgJson"),
-                        Path.Combine(ABBUtil.GetDataPath(), "Framework/Hotfix/Scripts", "GameCfgCS"),
-                    };
+        var excelPath = Path.Combine(ABBUtil.GetUnityMiscPath(), "Excel");
+        var cfgJsonPath = Path.Combine(ABBUtil.GetDataPath(), "GameRes/HotfixRes", "GameCfgJson");
+        var cfgcsPath = Path.Combine(ABBUtil.GetDataPath(), "Framework/Hotfix/Scripts", "GameCfgCS");
+        // 清空配置表脚本
+        Directory.Delete(cfgcsPath, true);
+        string[] arrParams = new string[]
+            {
+                excelPath,
+                cfgJsonPath,
+                cfgcsPath,
+            };
         var paramsStr = "";
         for (int i = 0; i < arrParams.Length; i++)
         {
@@ -64,85 +69,85 @@ public class ExportExcelToolbar : ICustomUnityToolbar
         }
         AssetDatabase.Refresh();
 
-//        string[] arrParams = new string[]
-//{
-//    Path.Combine(ABBUtil.GetUnityMiscPath(), "Excel"),
-//    Path.Combine(ABBUtil.GetDataPath(), "GameRes/HotfixRes", "GameCfgJson"),
-//    Path.Combine(ABBUtil.GetDataPath(), "Framework/Hotfix/Scripts", "GameCfgCS"),
-//};
+        //        string[] arrParams = new string[]
+        //{
+        //    Path.Combine(ABBUtil.GetUnityMiscPath(), "Excel"),
+        //    Path.Combine(ABBUtil.GetDataPath(), "GameRes/HotfixRes", "GameCfgJson"),
+        //    Path.Combine(ABBUtil.GetDataPath(), "Framework/Hotfix/Scripts", "GameCfgCS"),
+        //};
 
-//        // 1. 给每个参数包裹双引号，处理路径空格问题
-//        string paramsStr = string.Join(" ", arrParams.Select(p => $"\"{p}\""));
+        //        // 1. 给每个参数包裹双引号，处理路径空格问题
+        //        string paramsStr = string.Join(" ", arrParams.Select(p => $"\"{p}\""));
 
-//        string toolPath;
-//#if UNITY_EDITOR_OSX
-//        toolPath = Path.Combine(ABBUtil.GetUnityRootPath(), GlobalConfigEditorSO.Instance.MacExcelToolsPath);
-//#else
-//    toolPath = Path.Combine(ABBUtil.GetUnityRootPath(), GlobalConfigEditorSO.Instance.ExcelToolsPath);
-//#endif
+        //        string toolPath;
+        //#if UNITY_EDITOR_OSX
+        //        toolPath = Path.Combine(ABBUtil.GetUnityRootPath(), GlobalConfigEditorSO.Instance.MacExcelToolsPath);
+        //#else
+        //    toolPath = Path.Combine(ABBUtil.GetUnityRootPath(), GlobalConfigEditorSO.Instance.ExcelToolsPath);
+        //#endif
 
-//        ProcessStartInfo pro2;
+        //        ProcessStartInfo pro2;
 
-//#if UNITY_EDITOR_OSX
-//        // Mac 下通过 AppleScript 调用 Terminal.app 弹出终端执行
-//        string shellCommand = $"\"{toolPath}\" {paramsStr}";
-//        // 转义命令中的双引号，适配 AppleScript 语法
-//        string escapedCommand = shellCommand.Replace("\"", "\\\"");
+        //#if UNITY_EDITOR_OSX
+        //        // Mac 下通过 AppleScript 调用 Terminal.app 弹出终端执行
+        //        string shellCommand = $"\"{toolPath}\" {paramsStr}";
+        //        // 转义命令中的双引号，适配 AppleScript 语法
+        //        string escapedCommand = shellCommand.Replace("\"", "\\\"");
 
-//        pro2 = new ProcessStartInfo()
-//        {
-//            FileName = "/usr/bin/osascript",
-//            Arguments = $"-e 'tell application \"Terminal\" to do script \"{escapedCommand}\"'",
-//            UseShellExecute = false,
-//            CreateNoWindow = true, // osascript 本身不创建窗口
-//            RedirectStandardOutput = true,
-//            RedirectStandardError = true,
-//            StandardOutputEncoding = System.Text.Encoding.UTF8,
-//            StandardErrorEncoding = System.Text.Encoding.UTF8,
-//        };
-//#else
-//    // Windows 下保持原有逻辑，CreateNoWindow=false 会弹出控制台
-//    pro2 = new ProcessStartInfo()
-//    {
-//        FileName = toolPath,
-//        Arguments = paramsStr,
-//        RedirectStandardOutput = true,
-//        UseShellExecute = false,
-//        CreateNoWindow = false,
-//        RedirectStandardError = true,
-//        StandardOutputEncoding = System.Text.Encoding.UTF8,
-//        ErrorDialog = true,
-//    };
-//#endif
+        //        pro2 = new ProcessStartInfo()
+        //        {
+        //            FileName = "/usr/bin/osascript",
+        //            Arguments = $"-e 'tell application \"Terminal\" to do script \"{escapedCommand}\"'",
+        //            UseShellExecute = false,
+        //            CreateNoWindow = true, // osascript 本身不创建窗口
+        //            RedirectStandardOutput = true,
+        //            RedirectStandardError = true,
+        //            StandardOutputEncoding = System.Text.Encoding.UTF8,
+        //            StandardErrorEncoding = System.Text.Encoding.UTF8,
+        //        };
+        //#else
+        //    // Windows 下保持原有逻辑，CreateNoWindow=false 会弹出控制台
+        //    pro2 = new ProcessStartInfo()
+        //    {
+        //        FileName = toolPath,
+        //        Arguments = paramsStr,
+        //        RedirectStandardOutput = true,
+        //        UseShellExecute = false,
+        //        CreateNoWindow = false,
+        //        RedirectStandardError = true,
+        //        StandardOutputEncoding = System.Text.Encoding.UTF8,
+        //        ErrorDialog = true,
+        //    };
+        //#endif
 
-//        using (var process = Process.Start(pro2))
-//        {
-//            // 仅非 Mac 模式下，重定向输出到 Unity 控制台生效
-//#if !UNITY_EDITOR_OSX
-//    process.OutputDataReceived += (item, e) =>
-//    {
-//        if (string.IsNullOrEmpty(e.Data))
-//            return;
-//        UnityEngine.Debug.Log($"{item},{e.Data}");
-//    };
-//    process.ErrorDataReceived += (item, e) =>
-//    {
-//        if (string.IsNullOrEmpty(e.Data))
-//            return;
-//        UnityEngine.Debug.LogError($"{item},{e.Data}");
-//    };
+        //        using (var process = Process.Start(pro2))
+        //        {
+        //            // 仅非 Mac 模式下，重定向输出到 Unity 控制台生效
+        //#if !UNITY_EDITOR_OSX
+        //    process.OutputDataReceived += (item, e) =>
+        //    {
+        //        if (string.IsNullOrEmpty(e.Data))
+        //            return;
+        //        UnityEngine.Debug.Log($"{item},{e.Data}");
+        //    };
+        //    process.ErrorDataReceived += (item, e) =>
+        //    {
+        //        if (string.IsNullOrEmpty(e.Data))
+        //            return;
+        //        UnityEngine.Debug.LogError($"{item},{e.Data}");
+        //    };
 
-//    process.BeginOutputReadLine();
-//    process.BeginErrorReadLine();
-//#endif
+        //    process.BeginOutputReadLine();
+        //    process.BeginErrorReadLine();
+        //#endif
 
-//            // 注意：WaitForExit 会阻塞主线程，工具耗时久建议改成异步回调
-//            process.WaitForExit();
+        //            // 注意：WaitForExit 会阻塞主线程，工具耗时久建议改成异步回调
+        //            process.WaitForExit();
 
-//            UnityEngine.Debug.Log("Export Excel Finish");
-//        }
+        //            UnityEngine.Debug.Log("Export Excel Finish");
+        //        }
 
-//        AssetDatabase.Refresh();
+        //        AssetDatabase.Refresh();
 
     }
 

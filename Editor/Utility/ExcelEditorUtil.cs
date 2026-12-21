@@ -16,14 +16,17 @@ public static class ExcelEditorUtil
         return !isvalid;
     }
     private static Dictionary<Type, object> _EditorCfgData = new();
+    private static Dictionary<Type, object> _EditorCfgData2 = new();
     public static void ClearCache()
     {
         _EditorCfgData.Clear();
+        _EditorCfgData2.Clear();
     }
     public static void ClearCache<TCfg>()
         where TCfg : ICfg
     {
         _EditorCfgData.Remove(typeof(TCfg));
+        _EditorCfgData2.Remove(typeof(TCfg));
     }
     public static int GetCfgCount<TCfg>()
         where TCfg : ICfg
@@ -41,15 +44,26 @@ public static class ExcelEditorUtil
     public static bool Contains<TCfg>(int id)
         where TCfg : ICfg
     {
-        var cfg = GetCfg<TCfg>(id);
-        return cfg != null;
+        var list = ReadEditorCfgDictionary<TCfg>();
+        if (!list.TryGetValue(id, out var _))
+            return false;
+        return true;
+    }
+    public static bool Contains<TCfg>(int id, out TCfg cfg)
+        where TCfg : ICfg
+    {
+        var list = ReadEditorCfgDictionary<TCfg>();
+        if (!list.TryGetValue(id, out cfg))
+            return false;
+        return true;
     }
     public static TCfg GetCfg<TCfg>(int id)
         where TCfg : ICfg
     {
-        var list = ReadEditorCfgList<TCfg>();
-        var item = list.Find(item => item.GetID() == id);
-        return item;
+        var list = ReadEditorCfgDictionary<TCfg>();
+        if (!list.TryGetValue(id, out var cfg))
+            return default;
+        return cfg;
     }
     public static string GetExcelPath<T>()
         where T : ICfg
@@ -81,37 +95,86 @@ public static class ExcelEditorUtil
             return;
         if (fieldType == null)
             return;
+
+        var id = cfg.GetID();
         // var jsonStr = fieldType.FieldType == typeof(string) ? strValue : JsonConvert.DeserializeObject(strValue, fieldType.FieldType);
         var fieldValue = Convert.ChangeType(value, fieldType.FieldType);
         fieldType.SetValue(cfg, fieldValue);
+        if (id > 0)
+        {
+            if (id != cfg.GetID())
+            {
+                fieldType.SetValue(cfg, id);
+                throw new Exception($"no change cfg {cfg.GetType().Name} {fieldName} value");
+            }
+        }
     }
     public static void AddCfg<TCfg>(TCfg cfg)
         where TCfg : ICfg
     {
+        var id = cfg.GetID();
+        if (id <= 0)
+            throw new Exception($"cfg {typeof(TCfg)} id error : {id}");
+        if (Contains<TCfg>(id))
+            throw new Exception($"cfg {typeof(TCfg)} id already : {id}");
+
         var cfgList = ReadEditorCfgList<TCfg>();
         cfgList.Add(cfg);
+
+        var cfgDic = ReadEditorCfgDictionary<TCfg>();
+        cfgDic.Add(id, cfg);
     }
     public static void RemoveCfgByIndex<TCfg>(int index)
         where TCfg : ICfg
     {
         var cfgList = ReadEditorCfgList<TCfg>();
+        var cfg = cfgList[index];
+        var id = cfg.GetID();
         cfgList.RemoveAt(index);
+
+        var cfgDic = ReadEditorCfgDictionary<TCfg>();
+        cfgDic.Remove(id);
     }
-    public static void RemoveCfgByIndex<TCfg>(TCfg cfg)
+    public static void RemoveCfg<TCfg>(TCfg cfg)
         where TCfg : ICfg
     {
+        var id = cfg.GetID();
         var cfgList = ReadEditorCfgList<TCfg>();
         cfgList.Remove(cfg);
+
+        var cfgDic = ReadEditorCfgDictionary<TCfg>();
+        cfgDic.Remove(id);
     }
-    private static List<T> ReadEditorCfgList<T>()
+    private static void UpdateCfgData<T>()
         where T : ICfg
     {
         if (!_EditorCfgData.TryGetValue(typeof(T), out var cfgList))
         {
-            cfgList = ReadEditorCfgData<T>();
+            var list = ReadEditorCfgData<T>();
+            cfgList = list;
             _EditorCfgData.Add(typeof(T), cfgList);
+
+            var dic = new Dictionary<int, T>();
+            for (int i = 0; i < list.Count; i++)
+            {
+                var t = list[i];
+                var id = t.GetID();
+                dic.Add(id, t);
+            }
+            _EditorCfgData2.Add(typeof(T), dic);
         }
-        return cfgList as List<T>;
+    }
+    private static List<T> ReadEditorCfgList<T>()
+        where T : ICfg
+    {
+        UpdateCfgData<T>();
+        return _EditorCfgData[typeof(T)] as List<T>;
+    }
+    private static Dictionary<int, T> ReadEditorCfgDictionary<T>()
+        where T : ICfg
+    {
+        UpdateCfgData<T>();
+        return _EditorCfgData2[typeof(T)] as Dictionary<int, T>;
     }
 
     public static int GetNextIndex<TCfg>()
@@ -309,5 +372,17 @@ public static class ExcelEditorUtil
         Debug.Log($"save excel: {typeof(T)}");
 
         excelPackage.Dispose();
+    }
+    public static int CreateId<T>()
+        where T : ICfg
+    {
+        var count = GetCfgCount<T>();
+        for (int i = 1; i <= count; i++)
+        {
+            if (Contains<T>(i))
+                continue;
+            return i;
+        }
+        return count + 1;
     }
 }

@@ -9,7 +9,7 @@ public class AudioLayer : IClassPoolDestroy
 {
     private AudioMixerPlayable _MixerRoot;
     private readonly List<int> _IdlePorts = new();
-    private readonly HashSet<int> _PlayableInfos = new();
+    private readonly HashSet<int> _PlayableInfos = new HashSet<int>();
     private int _Layer;
     public int Layer => _Layer;
     public int Count => _PlayableInfos.Count;
@@ -47,6 +47,8 @@ public class AudioLayer : IClassPoolDestroy
     public void UpdateWeight()
     {
         var weight = 1f; // 1f / _PlayableInfos.Count;
+        Debug.LogWarning($"test_PlayableInfos {_PlayableInfos.Count}");
+        return;
         foreach (var portId in _PlayableInfos)
         {
             var playable = _MixerRoot.GetInput(portId);

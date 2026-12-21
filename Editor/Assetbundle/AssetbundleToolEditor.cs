@@ -316,7 +316,7 @@ public static class AssetbundleToolEditor
 
     public static async UniTask<bool> UploadContent(string uploadLocalPath, byte[] data)
     {
-        var server = GlobalConfigSO.Instance.GetLocalhostServerUrl();
+        var server = GlobalConfigSO.Instance.GetProjectServerUrlPath();
         await WebUtil.UploadFileAsync(server, uploadLocalPath, data);
 
         //var path = Path.Combine(GlobalConfigSO.Instance.ServerDataPath, uploadLocalPath);
@@ -333,7 +333,7 @@ public static class AssetbundleToolEditor
         //var dir = Path.GetDirectoryName(path);
         //if (!Directory.Exists(dir))
         //    Directory.CreateDirectory(dir);
-        var server = GlobalConfigSO.Instance.GetLocalhostServerUrl();
+        var server = GlobalConfigSO.Instance.GetProjectServerUrlPath();
         var result = await WebUtil.DownloadFileAsync(server, uploadLocalPath);
         return result;
     }

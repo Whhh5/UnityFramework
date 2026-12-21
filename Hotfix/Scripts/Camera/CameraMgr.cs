@@ -29,6 +29,8 @@ public class CameraMgr : SingletonMono<CameraMgr>
     private Vector3 _WorldPos;
     private Quaternion _LookAt;
     private float _Depth;
+    private Vector2 _CameraSceneSize;
+
 
     public UniversalAdditionalCameraData GetURPCamera()
     {
@@ -40,6 +42,10 @@ public class CameraMgr : SingletonMono<CameraMgr>
 
         _CameraTran = _MainCamera.transform;
         _LookAt = _CameraTran.rotation;
+
+        var lb = _MainCamera.ViewportToWorldPoint(Vector3.zero);
+        var rt = _MainCamera.ViewportToWorldPoint(Vector3.one);
+        _CameraSceneSize = rt - lb;
     }
     protected override void OnDestroy()
     {
@@ -47,6 +53,19 @@ public class CameraMgr : SingletonMono<CameraMgr>
         m_URPCamera = null;
         //m_VirtualCamera = null;
         base.OnDestroy();
+    }
+
+    public Vector2 GetScreenWorldSize()
+    {
+        return _CameraSceneSize;
+    }
+    public float GetScreenWorldWidth()
+    {
+        return _CameraSceneSize.x;
+    }
+    public float GetScreenWorldHeight()
+    {
+        return _CameraSceneSize.y;
     }
 
     public Camera GetMainCamera()

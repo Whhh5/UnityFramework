@@ -2,8 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using HybridCLR.Editor;
-using HybridCLR.Editor.Commands;
+using HybridCLR;
+using HybridCLR.Commands;
 using UnityEditor;
 using UnityEngine;
 using static Codice.Client.Commands.WkTree.WorkspaceTreeNode;
@@ -14,13 +14,15 @@ public class HotfixPlayer : ICustomUnityToolbar
 {
     public void OnClick()
     {
-        
+
+        if (!EditorUtility.DisplayDialog("热更新", "编译+生成ab资源", "是", "否"))
+            return;
         var buildTarget = GlobalConfigEditorSO.Instance.BuildTarget;
 
         // 拷贝外部程序集
         BuildBundleToolbar.CopyExtendDlls(buildTarget);
 
-        HybridCLR.Editor.Commands.CompileDllCommand.CompileDll(buildTarget);
+        HybridCLR.Commands.CompileDllCommand.CompileDll(buildTarget);
         //HybridCLR.Editor.Commands.Il2CppDefGeneratorCommand.GenerateIl2CppDef();
         //HybridCLR.Editor.Commands.LinkGeneratorCommand.GenerateLinkXml(buildTarget);
         //HybridCLR.Editor.Commands.StripAOTDllCommand.GenerateStripedAOTDlls(buildTarget);
@@ -41,56 +43,24 @@ public class HotfixPlayer : ICustomUnityToolbar
     }
 }
 
-[CustomUnityToolbarAttribute("BuildPlayer", EnCustomUnityToolbarType.Left, EnCustomUnityToolbarOrder.BuildBundle)]
+[CustomUnityToolbarAttribute("Copy Dlls", EnCustomUnityToolbarType.Left, EnCustomUnityToolbarOrder.BuildBundle)]
 public class BuildBundleToolbar : ICustomUnityToolbar
 {
     public void OnClick()
     {
-
-        //var hotAssemblys = HybridCLR.Editor.SettingsUtil.HotUpdateAssemblyNamesExcludePreserved;
-
-        //HybridCLR.Editor.Commands.MethodBridgeGeneratorCommand.GenerateMethodBridgeAndReversePInvokeWrapper();
+        if (!EditorUtility.DisplayDialog("拷贝", "热更新dll+mate文件", "是", "否"))
+            return;
 
         var buildTarget = GlobalConfigEditorSO.Instance.BuildTarget;
-
-        // 拷贝外部程序集
-        CopyExtendDlls(buildTarget);
-
-        // 生成 热更 程序集
-        CreateHotfixDlls(buildTarget);
-
         // 拷贝 热更 dll
-        CopyHotfixDlls(buildTarget);
+        BuildBundleToolbar.CopyHotfixDlls(buildTarget);
 
         // 拷贝 matadata dll
-        CopyStrippedDlls(buildTarget);
-
-        // 生成 assetbundle
-        AssetbundleToolEditor.BuildAssetbundle();
-
-        //// 开始打包
-        //var buildDir = EditorUtil.GetBuildPlayerPath(buildTarget);
-        //var buildPath = Path.Combine(buildDir, "play");
-        //var buildOperation = BuildOptions.Development
-        //    | BuildOptions.ConnectWithProfiler
-        //    | BuildOptions.EnableDeepProfilingSupport
-        //    | BuildOptions.AllowDebugging
-        //    | BuildOptions.WaitForPlayerConnection;
-        //UnityEditor.BuildPipeline.BuildPlayer(new string[]
-        //{
-        //    "Assets/Scenes/SampleScene.unity",
-        //}, buildPath, buildTarget, buildOperation);
-
-        //Debug.Log($"打包完成：{buildPath}");
-        //EditorUtil.OpenFolder(buildDir);
-    }
-    private void CopyBuildPlayerLibly()
-    {
-        //HybridCLR.Editor.SettingsUtil.ProjectDir.
+        BuildBundleToolbar.CopyStrippedDlls(buildTarget);
     }
     public static void CopyExtendDlls(BuildTarget buildTarget)
     {
-        var names = HybridCLR.Editor.SettingsUtil.HotUpdateAssemblyNamesExcludePreserved;
+        var names = SettingsUtil.HotUpdateAssemblyNamesExcludePreserved;
         var dirs = new List<string>()
         {
             Path.Combine(ABBUtil.GetUnityRootPath(), "Assets/GameRes/HotfixRes/HotfixDlls")
@@ -120,18 +90,29 @@ public class BuildBundleToolbar : ICustomUnityToolbar
     public static void CreateHotfixDlls(BuildTarget buildTarget)
     {
         //HybridCLR.Editor.Commands.PrebuildCommand.GenerateAll();
-        HybridCLR.Editor.Commands.CompileDllCommand.CompileDll(buildTarget);
-        HybridCLR.Editor.Commands.Il2CppDefGeneratorCommand.GenerateIl2CppDef();
-        HybridCLR.Editor.Commands.LinkGeneratorCommand.GenerateLinkXml(buildTarget);
-        HybridCLR.Editor.Commands.StripAOTDllCommand.GenerateStripedAOTDlls(buildTarget);
-        HybridCLR.Editor.Commands.MethodBridgeGeneratorCommand.GenerateMethodBridgeAndReversePInvokeWrapper(buildTarget);
-        HybridCLR.Editor.Commands.AOTReferenceGeneratorCommand.GenerateAOTGenericReference(buildTarget);
+        CompileDllCommand.CompileDll(buildTarget);
+        Il2CppDefGeneratorCommand.GenerateIl2CppDef();
+        LinkGeneratorCommand.GenerateLinkXml(buildTarget);
+        StripAOTDllCommand.GenerateStripedAOTDlls(buildTarget);
+        MethodBridgeGeneratorCommand.GenerateMethodBridgeAndReversePInvokeWrapper(buildTarget);
+        AOTReferenceGeneratorCommand.GenerateAOTGenericReference(buildTarget);
 
+    }
+    private static string GetHotUpdataDllDir()
+    {
+        var hotDir = Path.Combine(ABBUtil.GetUnityRootPath(), "Library/HybridCLR/HotUpdateDlls");
+        return hotDir;
+    }
+    private static string GetStrippedAOTDllOutputDir()
+    {
+        var hotDir = Path.Combine(ABBUtil.GetUnityRootPath(), "Library/HybridCLR/AssembliesPostIl2CppStrip");
+        return hotDir;
     }
     public static void CopyStrippedDlls(BuildTarget buildTarget)
     {
+        var hotDir = GetStrippedAOTDllOutputDir();
         var dllMatadataFullPath = ABBUtil.GetFullPathByUnityPath(GlobalConfigSO.Instance.DllMatadataBytesDirectory);
-        var strippedDllFullPath = ABBUtil.GetFullPathByUnityPath(Path.Combine(SettingsUtil.HybridCLRSettings.strippedAOTDllOutputRootDir, buildTarget.ToString()));
+        var strippedDllFullPath = ABBUtil.GetFullPathByUnityPath(Path.Combine(hotDir, buildTarget.ToString()));
         for (int i = 0; i < AOTGenericReferences.PatchedAOTAssemblyList.Count; i++)
         {
             var name = AOTGenericReferences.PatchedAOTAssemblyList[i];
@@ -149,8 +130,9 @@ public class BuildBundleToolbar : ICustomUnityToolbar
     }
     public static void CopyHotfixDlls(BuildTarget buildTarget)
     {
+        var hotDir = GetHotUpdataDllDir();
         var dllBytesFullPath = ABBUtil.GetFullPathByUnityPath(GlobalConfigSO.Instance.DllBytesDirectory);
-        var dllCompileFullPath = ABBUtil.GetFullPathByUnityPath(Path.Combine(SettingsUtil.HybridCLRSettings.hotUpdateDllCompileOutputRootDir, buildTarget.ToString()));
+        var dllCompileFullPath = ABBUtil.GetFullPathByUnityPath(Path.Combine(hotDir, buildTarget.ToString()));
 
         for (int i = 0; i < SettingsUtil.HybridCLRSettings.hotUpdateAssemblyDefinitions.Length; i++)
         {

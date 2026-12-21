@@ -158,7 +158,11 @@ public class HotfixMgr : IUpdateGame
 #if UNITY_EDITOR
 
 #else
-            RuntimeApi.LoadMetadataForAOTAssembly(data.bytes, HomologousImageMode.SuperSet);
+            var result = RuntimeApi.LoadMetadataForAOTAssembly(data.bytes, HomologousImageMode.SuperSet);
+            if (result != LoadImageErrorCode.OK)
+            {
+                AotDebug.LogError($"LoadAssemblyMatadata error: result:{result}, name:{name}, ");
+            }
 #endif
         }
         metadataAb.Unload(true);

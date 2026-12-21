@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GlobalConfigSO
   m_EditorClassIdentifier: 
   _LoaderType: 0
-  ProjectName: RunGame
+  ProjectName: Tszj
   StaticWebUtl: https://cloud1-d5gy0bngg418fba77-1304051594.tcloudbaseapp.com
   DownloadRootUrl: http://192.168.31.129:8000
   ServerUrl: https://librarian-widget-churn.ngrok-free.dev

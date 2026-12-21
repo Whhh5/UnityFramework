@@ -1,8 +1,6 @@
 using System;
 using System.IO;
-using UnityEditor.Connect;
 using UnityEngine;
-using UnityEngine.Networking;
 
 [CreateAssetMenu(menuName = "SO/GlobalConfigSO", fileName = "GlobalConfigSO")]
 public class GlobalConfigSO : ScriptableObject
@@ -73,10 +71,6 @@ public class GlobalConfigSO : ScriptableObject
             }
             return _Instance;
         }
-    }
-    public string GetLocalhostServerUrl()
-    {
-        return Path.Combine(DownloadRootUrl, ProjectName);
     }
     public string GetPersistentRoot()
     {

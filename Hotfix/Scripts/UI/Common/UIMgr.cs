@@ -8,9 +8,11 @@ using UnityEngine.UI;
 
 public enum EnUIWindowType
 {
+    None,
     Window,
     SubWindow,
     Dialog,
+    Loading,
     Tips,
     Hint,
 }
@@ -28,6 +30,11 @@ public partial class UIMgr : Singleton<UIMgr>
     private readonly Dictionary<EnUIWindowType, RectTransform> m_WindowType2Root = new();
 
 
+    public Vector2 GetReferenceResolution()
+    {
+        var scaler = UIRootRef.Instance.CanvasScaler;
+        return scaler.referenceResolution;
+    }
     public float GetCanvasScale()
     {
         return UIRootRef.Instance.CanvasRect.lossyScale.x;
@@ -150,6 +157,18 @@ public partial class UIMgr : Singleton<UIMgr>
         foreach (var item in list)
             HideWindow(item);
     }
+    public void HideAllWindow(int ignoreWindowId)
+    {
+        var list = new List<int>();
+        foreach (var windowId in _WindowId2EntityDataID.Keys)
+        {
+            if (windowId == ignoreWindowId)
+                continue;
+            list.Add(windowId);
+        }
+        foreach (var item in list)
+            HideWindow(item);
+    }
     public void HideAllWindow(EnUIWindowType windowType)
     {
         var list = new List<int>();
@@ -230,6 +249,45 @@ public partial class UIMgr : Singleton<UIMgr>
         return windowId == testWindowId;
 
     }
+    public bool IsTop<T>(EnUIWindowType windowType = EnUIWindowType.None)
+        where T : UIWindowData
+    {
+        for (int i = 0; i < _WindowList.Count; i++)
+        {
+            var testWindowId = _WindowList[^(i + 1)];
+            var windowData = EntityMgr.Instance.GetEntityData<UIWindowData>(_WindowId2EntityDataID[testWindowId]);
+            if (windowType != EnUIWindowType.None)
+            {
+                if (windowType != windowData.WindowType)
+                    continue;
+            }
+            if (windowData is not T)
+                return false;
+            return true;
+        }
+        return false;
+    }
+    public bool IsTop<T>(params EnUIWindowType[] windowTypes)
+        where T : UIWindowData
+    {
+        for (int i = 0; i < _WindowList.Count; i++)
+        {
+            var testWindowId = _WindowList[^(i + 1)];
+            var windowData = EntityMgr.Instance.GetEntityData<UIWindowData>(_WindowId2EntityDataID[testWindowId]);
+            var index = Array.FindIndex(windowTypes, FindCallback);
+            if (index < 0)
+                continue;
+            if (windowData is not T)
+                return false;
+            return true;
+
+            bool FindCallback(EnUIWindowType type2)
+            {
+                return type2 == windowData.WindowType;
+            }
+        }
+        return false;
+    }
     public int GetNextSortingOrder()
     {
         for (int i = 0; i < _WindowList.Count; i++)
@@ -237,6 +295,8 @@ public partial class UIMgr : Singleton<UIMgr>
             var windowId = _WindowList[^(i + 1)];
             var windowData = GetWindow(windowId);
             if (windowData.WindowType == EnUIWindowType.SubWindow)
+                continue;
+            if (windowData.WindowType == EnUIWindowType.Loading)
                 continue;
             var maxOrder = windowData.GetSortingOrder();
             return maxOrder + 100;

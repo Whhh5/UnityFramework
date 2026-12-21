@@ -14,6 +14,11 @@ public class EventMgr : Singleton<EventMgr>
     {
         Register<T>(in ev, 0, 0, in action);
     }
+    public void Register<T>(in EnABBEvent ev, in int sourceID, in AbbEventCallback<T> action)
+        where T : IClassPool
+    {
+        Register<T>(in ev, sourceID, 0, in action);
+    }
     public void Register<T>(in EnABBEvent ev, in int sourceID, in int typeID, in AbbEventCallback<T> action)
         where T : IClassPool
     {
@@ -34,6 +39,11 @@ public class EventMgr : Singleton<EventMgr>
         where T : IClassPool
     {
         Unregister<T>(in ev, 0, 0, in action);
+    }
+    public void Unregister<T>(in EnABBEvent ev, in int sourceID, in AbbEventCallback<T> action)
+        where T : IClassPool
+    {
+        Unregister<T>(in ev, sourceID, 0, in action);
     }
     public void Unregister<T>(in EnABBEvent ev, in int sourceID, in int typeID, in AbbEventCallback<T> action)
         where T : IClassPool
@@ -85,6 +95,10 @@ public class EventMgr : Singleton<EventMgr>
     {
         Register(in ev, 0, 0, in action);
     }
+    public void Register(in EnABBEvent ev, in int sourceID, in AbbEventCallback action)
+    {
+        Register(in ev, sourceID, 0, in action);
+    }
     public void Register(in EnABBEvent ev, in int sourceID, in int typeID, in AbbEventCallback action)
     {
         if (!_ActionList.TryGetValue(ev, out var dic))
@@ -107,6 +121,10 @@ public class EventMgr : Singleton<EventMgr>
     public void Unregister(in EnABBEvent ev, in AbbEventCallback action)
     {
         Unregister(in ev, 0, 0, in action);
+    }
+    public void Unregister(in EnABBEvent ev, in int sourceID, in AbbEventCallback action)
+    {
+        Unregister(in ev, sourceID, 0, in action);
     }
     public void Unregister(in EnABBEvent ev, in int sourceID, in int typeID, in AbbEventCallback action)
     {

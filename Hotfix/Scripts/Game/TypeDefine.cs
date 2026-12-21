@@ -173,6 +173,11 @@ public enum EnTypeId
     GameBattleSkillBallPart10071012Data,
     GameBattleSkillBallPart10011008Data,
     GameBattleSkillBallPart10031004Data,
+
+
+    _______________________________BattleBg = 6400,
+    SceneBg1EntityData,
+    SceneBg2EntityData,
 }
 public static class TypeDefine
 {
